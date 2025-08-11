@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horario de Música - Programa de Licenciatura</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            border: 2px solid #333;
+            max-width: 1400px;
+            margin: 0 auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 2px solid #333;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 1.6em;
+            font-weight: bold;
+        }
+        
+        .header p {
+            margin: 5px 0 0 0;
+            font-size: 0.9em;
+        }
+        
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        
+        .schedule-table th {
+            background-color: #34495e;
+            color: white;
+            padding: 12px 8px;
+            border: 1px solid #2c3e50;
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        
+        .schedule-table td {
+            border: 1px solid #bdc3c7;
+            padding: 8px 6px;
+            text-align: center;
+            vertical-align: middle;
+            height: 60px;
+        }
+        
+        .time-cell {
+            background-color: #ecf0f1;
+            font-weight: bold;
+            font-size: 11px;
+            width: 100px;
+        }
+        
+        .class-cell {
+            font-size: 10px;
+            line-height: 1.2;
+            position: relative;
+        }
+        
+        .class-content {
+            margin-bottom: 4px;
+            padding: 2px;
+        }
+        
+        .class-content.hidden {
+            display: none;
+        }
+        
+        .class-name {
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        
+        .class-teacher {
+            font-size: 9px;
+            color: #2c3e50;
+            margin-bottom: 1px;
+        }
+        
+        .class-room {
+            font-size: 9px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        
+        .group-info {
+            font-size: 8px;
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+        
+        .multiple-classes {
+            border-top: 1px dashed #95a5a6;
+            padding-top: 3px;
+            margin-top: 3px;
+        }
+        
+        /* Colores para cada materia */
+        .educacion-auditiva {
+            background-color: #e8f8f5;
+            border-left: 4px solid #1abc9c;
+        }
+        
+        .lectura-musical {
+            background-color: #fef9e7;
+            border-left: 4px solid #f39c12;
+        }
+        
+        .practica-coral {
+            background-color: #ebf3fd;
+            border-left: 4px solid #3498db;
+        }
+        
+        .armonia {
+            background-color: #fdf2e9;
+            border-left: 4px solid #e67e22;
+        }
+        
+        .historia-musica {
+            background-color: #f4ecf7;
+            border-left: 4px solid #9b59b6;
+        }
+        
+        .instrumento-comp {
+            background-color: #eafaf1;
+            border-left: 4px solid #27ae60;
+        }
+        
+        .instrumento {
+            background-color: #fdedec;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .empty-cell {
+            background-color: #f8f9fa;
+        }
+        
+        .legend {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-top: 2px solid #333;
+        }
+        
+        .legend h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+            font-size: 12px;
+        }
+        
+        .subject-group {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            background: white;
+        }
+        
+        .subject-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #2c3e50;
+        }
+        
+        .group-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+            user-select: none;
+            margin-bottom: 4px;
+        }
+        
+        .group-item:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .legend-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #333;
+            border-radius: 3px;
+            position: relative;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        
+        .legend-checkbox.checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 11px;
+        }
+        
+        .legend-checkbox.educacion-auditiva {
+            background-color: #1abc9c;
+        }
+        
+        .legend-checkbox.lectura-musical {
+            background-color: #f39c12;
+        }
+        
+        .legend-checkbox.practica-coral {
+            background-color: #3498db;
+        }
+        
+        .legend-checkbox.armonia {
+            background-color: #e67e22;
+        }
+        
+        .legend-checkbox.historia-musica {
+            background-color: #9b59b6;
+        }
+        
+        .legend-checkbox.instrumento-comp {
+            background-color: #27ae60;
+        }
+        
+        .legend-checkbox.instrumento {
+            background-color: #e74c3c;
+        }
+        
+        .hidden {
+            opacity: 0.2;
+        }
+        
+        .controls {
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            margin: 0 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        @media (max-width: 768px) {
+            .schedule-table {
+                font-size: 10px;
+            }
+            
+            .schedule-table th {
+                padding: 8px 4px;
+                font-size: 11px;
+            }
+            
+            .schedule-table td {
+                padding: 6px 3px;
+                height: 50px;
+            }
+            
+            .class-cell {
+                font-size: 9px;
+            }
+            
+            .class-teacher {
+                font-size: 8px;
+            }
+            
+            .class-room {
+                font-size: 8px;
+            }
+            
+            .legend-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>HORARIO ACADÉMICO - PROGRAMA DE LICENCIATURA EN MÚSICA</h1>
+            <p>Primer Nivel • Gestión: 2/2025 • UMSS - Facultad de Humanidades</p>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" onclick="selectAll()">Seleccionar Todo</button>
+            <button class="btn" onclick="deselectAll()">Deseleccionar Todo</button>
+            <button class="btn" onclick="toggleOnlyTheory()">Solo Teoría</button>
+            <button class="btn" onclick="toggleOnlyPractical()">Solo Práctica</button>
+        </div>
+        
+        <table class="schedule-table">
+            <thead>
+                <tr>
+                    <th>HORARIO</th>
+                    <th>LUNES</th>
+                    <th>MARTES</th>
+                    <th>MIÉRCOLES</th>
+                    <th>JUEVES</th>
+                    <th>VIERNES</th>
+                    <th>SÁBADO</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="time-cell">06:45 - 08:15</td>
+                    <td class="class-cell instrumento-comp instrumento-comp-g1">
+                        <div class="class-name">INSTRUMENTO COMPLEMENTARIO I</div>
+                        <div class="class-teacher">Doc. ALISS PAREDES EMILIO JOSÉ</div>
+                        <div class="class-room">H242</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="class-cell lectura-musical lectura-musical-g1">
+                        <div class="class-name">LECTURA MUSICAL I</div>
+                        <div class="class-teacher">Doc. HERNÁNDEZ SOFÍA EDUARDO</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="class-cell educacion-auditiva educacion-auditiva-g1">
+                        <div class="class-name">EDUCACIÓN AUDITIVA I</div>
+                        <div class="class-teacher">Doc. MALDONADO LEYES MARCELO</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="class-cell practica-coral practica-coral-g2">
+                        <div class="class-name">PRÁCTICA ORQUESTAL Y CORAL I</div>
+                        <div class="class-teacher">Doc. LANZA SEGUROLA ÁLVARO ANDRÉS</div>
+                        <div class="class-room">H242</div>
+                        <div class="group-info">Grupo 2</div>
+                    </td>
+                    <td class="class-cell instrumento-comp instrumento-comp-g3">
+                        <div class="class-name">INSTRUMENTO COMPLEMENTARIO I</div>
+                        <div class="class-teacher">Doc. ALISS PAREDES EMILIO JOSÉ</div>
+                        <div class="class-room">TP-5</div>
+                        <div class="group-info">Grupo 3</div>
+                    </td>
+                    <td class="empty-cell"></td>
+                </tr>
+                <tr>
+                    <td class="time-cell">08:15 - 09:45</td>
+                    <td class="class-cell educacion-auditiva educacion-auditiva-g1">
+                        <div class="class-name">EDUCACIÓN AUDITIVA I</div>
+                        <div class="class-teacher">Doc. MALDONADO LEYES MARCELO</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="class-cell instrumento instrumento-g2">
+                        <div class="class-name">INSTRUMENTO I</div>
+                        <div class="class-teacher">Doc. INTURIAS VILLARROEL ADRIANA</div>
+                        <div class="class-room">TP-5</div>
+                        <div class="group-info">Grupo 2</div>
+                    </td>
+                    <td class="class-cell armonia armonia-g1">
+                        <div class="class-name">ARMONÍA I</div>
+                        <div class="class-teacher">Doc. CÁDIMA FUENTES NELSON ALVARO</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="class-cell educacion-auditiva educacion-auditiva-g1">
+                        <div class="class-name">EDUCACIÓN AUDITIVA I</div>
+                        <div class="class-teacher">Doc. MALDONADO LEYES MARCELO</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="class-cell lectura-musical lectura-musical-g1">
+                        <div class="class-name">LECTURA MUSICAL I</div>
+                        <div class="class-teacher">Doc. HERNÁNDEZ SOFÍA EDUARDO</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="class-cell practica-coral practica-coral-g2">
+                        <div class="class-name">PRÁCTICA ORQUESTAL Y CORAL I</div>
+                        <div class="class-teacher">Doc. LANZA SEGUROLA ÁLVARO ANDRÉS</div>
+                        <div class="class-room">H242</div>
+                        <div class="group-info">Grupo 2</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="time-cell">09:45 - 11:15</td>
+                    <td class="class-cell armonia armonia-g1">
+                        <div class="class-name">ARMONÍA I</div>
+                        <div class="class-teacher">Doc. CÁDIMA FUENTES NELSON ALVARO</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="class-cell historia-musica historia-musica-g1">
+                        <div class="class-name">TEMAS DE HISTORIA DE LA MÚSICA I</div>
+                        <div class="class-teacher">Doc. HERNÁNDEZ SOFÍA EDUARDO</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="class-cell" style="position: relative;">
+                        <div class="class-content instrumento instrumento-g1">
+                            <div class="class-name">INSTRUMENTO I</div>
+                            <div class="class-teacher">Doc. MENDEZ HERNÁNDEZ ALEXIS JAVIER</div>
+                            <div class="class-room">H242</div>
+                            <div class="group-info">Grupo 1</div>
+                        </div>
+                        <div class="class-content multiple-classes instrumento instrumento-g2">
+                            <div class="class-name">INSTRUMENTO I</div>
+                            <div class="class-teacher">Doc. INTURIAS VILLARROEL ADRIANA</div>
+                            <div class="class-room">TP-4</div>
+                            <div class="group-info">Grupo 2</div>
+                        </div>
+                    </td>
+                    <td class="class-cell armonia armonia-g1">
+                        <div class="class-name">ARMONÍA I</div>
+                        <div class="class-teacher">Doc. CÁDIMA FUENTES NELSON ALVARO</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="class-cell instrumento instrumento-g1">
+                        <div class="class-name">INSTRUMENTO I</div>
+                        <div class="class-teacher">Doc. MENDEZ HERNÁNDEZ ALEXIS JAVIER</div>
+                        <div class="class-room">H242</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="empty-cell"></td>
+                </tr>
+                <tr>
+                    <td class="time-cell">11:15 - 12:45</td>
+                    <td class="class-cell instrumento instrumento-g2">
+                        <div class="class-name">INSTRUMENTO I</div>
+                        <div class="class-teacher">Doc. INTURIAS VILLARROEL ADRIANA</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 2</div>
+                    </td>
+                    <td class="empty-cell"></td>
+                    <td class="class-cell instrumento-comp instrumento-comp-g2">
+                        <div class="class-name">INSTRUMENTO COMPLEMENTARIO I</div>
+                        <div class="class-teacher">Doc. INTURIAS VILLARROEL ADRIANA</div>
+                        <div class="class-room">TP-4</div>
+                        <div class="group-info">Grupo 2</div>
+                    </td>
+                    <td class="empty-cell"></td>
+                    <td class="class-cell historia-musica historia-musica-g1">
+                        <div class="class-name">TEMAS DE HISTORIA DE LA MÚSICA I</div>
+                        <div class="class-teacher">Doc. HERNÁNDEZ SOFÍA EDUARDO</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="empty-cell"></td>
+                </tr>
+                <tr>
+                    <td class="time-cell">12:45 - 14:15</td>
+                    <td class="empty-cell"></td>
+                    <td class="class-cell instrumento instrumento-g1">
+                        <div class="class-name">INSTRUMENTO I</div>
+                        <div class="class-teacher">Doc. MENDEZ HERNÁNDEZ ALEXIS JAVIER</div>
+                        <div class="class-room">TP-3</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="empty-cell"></td>
+                    <td class="empty-cell"></td>
+                    <td class="empty-cell"></td>
+                    <td class="empty-cell"></td>
+                </tr>
+                <tr>
+                    <td class="time-cell">18:45 - 20:15</td>
+                    <td class="class-cell practica-coral practica-coral-g1">
+                        <div class="class-name">PRÁCTICA ORQUESTAL Y CORAL I</div>
+                        <div class="class-teacher">Doc. UZEDA LEÓN NOEMÍ</div>
+                        <div class="class-room">TP-6</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="empty-cell"></td>
+                    <td class="empty-cell"></td>
+                    <td class="class-cell practica-coral practica-coral-g1">
+                        <div class="class-name">PRÁCTICA ORQUESTAL Y CORAL I</div>
+                        <div class="class-teacher">Doc. UZEDA LEÓN NOEMÍ</div>
+                        <div class="class-room">TP-5</div>
+                        <div class="group-info">Grupo 1</div>
+                    </td>
+                    <td class="empty-cell"></td>
+                    <td class="empty-cell"></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div class="legend">
+            <h3>LEYENDA DE MATERIAS Y GRUPOS - Haz clic para mostrar/ocultar</h3>
+            <div class="legend-grid">
+                <div class="subject-group">
+                    <div class="subject-title">📚 EDUCACIÓN AUDITIVA I (1800072)</div>
+                    <div class="group-item" onclick="toggleGroup('educacion-auditiva-g1')">
+                        <div class="legend-checkbox educacion-auditiva checked" id="checkbox-educacion-auditiva-g1"></div>
+                        <span>Grupo 1 - Doc. MALDONADO LEYES MARCELO</span>
+                    </div>
+                </div>
+                
+                <div class="subject-group">
+                    <div class="subject-title">🎵 LECTURA MUSICAL I (1800073)</div>
+                    <div class="group-item" onclick="toggleGroup('lectura-musical-g1')">
+                        <div class="legend-checkbox lectura-musical checked" id="checkbox-lectura-musical-g1"></div>
+                        <span>Grupo 1 - Doc. HERNÁNDEZ SOFÍA EDUARDO</span>
+                    </div>
+                </div>
+                
+                <div class="subject-group">
+                    <div class="subject-title">🎭 PRÁCTICA ORQUESTAL Y CORAL I (1800074)</div>
+                    <div class="group-item" onclick="toggleGroup('practica-coral-g1')">
+                        <div class="legend-checkbox practica-coral checked" id="checkbox-practica-coral-g1"></div>
+                        <span>Grupo 1 - Doc. UZEDA LEÓN NOEMÍ</span>
+                    </div>
+                    <div class="group-item" onclick="toggleGroup('practica-coral-g2')">
+                        <div class="legend-checkbox practica-coral checked" id="checkbox-practica-coral-g2"></div>
+                        <span>Grupo 2 - Doc. LANZA SEGUROLA ÁLVARO ANDRÉS</span>
+                    </div>
+                </div>
+                
+                <div class="subject-group">
+                    <div class="subject-title">🎹 ARMONÍA I (1800075)</div>
+                    <div class="group-item" onclick="toggleGroup('armonia-g1')">
+                        <div class="legend-checkbox armonia checked" id="checkbox-armonia-g1"></div>
+                        <span>Grupo 1 - Doc. CÁDIMA FUENTES NELSON ALVARO</span>
+                    </div>
+                </div>
+                
+                <div class="subject-group">
+                    <div class="subject-title">📖 TEMAS DE HISTORIA DE LA MÚSICA I (1800076)</div>
+                    <div class="group-item" onclick="toggleGroup('historia-musica-g1')">
+                        <div class="legend-checkbox historia-musica checked" id="checkbox-historia-musica-g1"></div>
+                        <span>Grupo 1 - Doc. HERNÁNDEZ SOFÍA EDUARDO</span>
+                    </div>
+                </div>
+                
+                <div class="subject-group">
+                    <div class="subject-title">🎼 INSTRUMENTO COMPLEMENTARIO I (1800077)</div>
+                    <div class="group-item" onclick="toggleGroup('instrumento-comp-g1')">
+                        <div class="legend-checkbox instrumento-comp checked" id="checkbox-instrumento-comp-g1"></div>
+                        <span>Grupo 1 - Doc. ALISS PAREDES EMILIO JOSÉ</span>
+                    </div>
+                    <div class="group-item" onclick="toggleGroup('instrumento-comp-g2')">
+                        <div class="legend-checkbox instrumento-comp checked" id="checkbox-instrumento-comp-g2"></div>
+                        <span>Grupo 2 - Doc. INTURIAS VILLARROEL ADRIANA</span>
+                    </div>
+                    <div class="group-item" onclick="toggleGroup('instrumento-comp-g3')">
+                        <div class="legend-checkbox instrumento-comp checked" id="checkbox-instrumento-comp-g3"></div>
+                        <span>Grupo 3 - Doc. ALISS PAREDES EMILIO JOSÉ</span>
+                    </div>
+                </div>
+                
+                <div class="subject-group">
+                    <div class="subject-title">🎸 INSTRUMENTO I (1800492)</div>
+                    <div class="group-item" onclick="toggleGroup('instrumento-g1')">
+                        <div class="legend-checkbox instrumento checked" id="checkbox-instrumento-g1"></div>
+                        <span>Grupo 1 - Doc. MENDEZ HERNÁNDEZ ALEXIS JAVIER</span>
+                    </div>
+                    <div class="group-item" onclick="toggleGroup('instrumento-g2')">
+                        <div class="legend-checkbox instrumento checked" id="checkbox-instrumento-g2"></div>
+                        <span>Grupo 2 - Doc. INTURIAS VILLARROEL ADRIANA</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function toggleGroup(groupClass) {
+            const checkbox = document.getElementById(`checkbox-${groupClass}`);
+            const groupCells = document.querySelectorAll(`.${groupClass}`);
+            
+            // Toggle checkbox state
+            if (checkbox.classList.contains('checked')) {
+                checkbox.classList.remove('checked');
+                // Hide group cells and content
+                groupCells.forEach(element => {
+                    if (element.classList.contains('class-cell')) {
+                        // If it's a complete cell, hide the entire cell
+                        element.classList.add('hidden');
+                    } else if (element.classList.contains('class-content')) {
+                        // If it's content within a cell, hide just that content
+                        element.classList.add('hidden');
+                    }
+                });
+            } else {
+                checkbox.classList.add('checked');
+                // Show group cells and content
+                groupCells.forEach(element => {
+                    if (element.classList.contains('class-cell')) {
+                        // If it's a complete cell, show the entire cell
+                        element.classList.remove('hidden');
+                    } else if (element.classList.contains('class-content')) {
+                        // If it's content within a cell, show just that content
+                        element.classList.remove('hidden');
+                    }
+                });
+            }
+        }
+        
+        function selectAll() {
+            const allCheckboxes = document.querySelectorAll('.legend-checkbox');
+            const allCells = document.querySelectorAll('.class-cell:not(.empty-cell)');
+            const allContent = document.querySelectorAll('.class-content');
+            
+            allCheckboxes.forEach(cb => {
+                cb.classList.add('checked');
+            });
+            
+            allCells.forEach(cell => {
+                cell.classList.remove('hidden');
+            });
+            
+            allContent.forEach(content => {
+                content.classList.remove('hidden');
+            });
+        }
+        
+        function deselectAll() {
+            const allCheckboxes = document.querySelectorAll('.legend-checkbox');
+            const allCells = document.querySelectorAll('.class-cell:not(.empty-cell)');
+            const allContent = document.querySelectorAll('.class-content');
+            
+            allCheckboxes.forEach(cb => {
+                cb.classList.remove('checked');
+            });
+            
+            allCells.forEach(cell => {
+                cell.classList.add('hidden');
+            });
+            
+            allContent.forEach(content => {
+                content.classList.add('hidden');
+            });
+        }
+        
+        function toggleOnlyTheory() {
+            // Deselect all first
+            deselectAll();
+            
+            // Select only theory subjects
+            const theoryGroups = [
+                'educacion-auditiva-g1',
+                'lectura-musical-g1',
+                'armonia-g1',
+                'historia-musica-g1'
+            ];
+            
+            theoryGroups.forEach(group => {
+                const checkbox = document.getElementById(`checkbox-${group}`);
+                const elements = document.querySelectorAll(`.${group}`);
+                
+                checkbox.classList.add('checked');
+                elements.forEach(element => {
+                    if (element.classList.contains('class-cell')) {
+                        element.classList.remove('hidden');
+                    } else if (element.classList.contains('class-content')) {
+                        element.classList.remove('hidden');
+                    }
+                });
+            });
+        }
+        
+        function toggleOnlyPractical() {
+            // Deselect all first
+            deselectAll();
+            
+            // Select only practical subjects
+            const practicalGroups = [
+                'practica-coral-g1',
+                'practica-coral-g2',
+                'instrumento-g1',
+                'instrumento-g2',
+                'instrumento-comp-g1',
+                'instrumento-comp-g2',
+                'instrumento-comp-g3'
+            ];
+            
+            practicalGroups.forEach(group => {
+                const checkbox = document.getElementById(`checkbox-${group}`);
+                const elements = document.querySelectorAll(`.${group}`);
+                
+                checkbox.classList.add('checked');
+                elements.forEach(element => {
+                    if (element.classList.contains('class-cell')) {
+                        element.classList.remove('hidden');
+                    } else if (element.classList.contains('class-content')) {
+                        element.classList.remove('hidden');
+                    }
+                });
+            });
+        }
+        
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            switch(event.key) {
+                case 'a':
+                case 'A':
+                    if (event.ctrlKey || event.metaKey) {
+                        event.preventDefault();
+                        selectAll();
+                    }
+                    break;
+                case 'Escape':
+                    deselectAll();
+                    break;
+                case '1':
+                    toggleOnlyTheory();
+                    break;
+                case '2':
+                    toggleOnlyPractical();
+                    break;
+            }
+        });
+        
+        // Add tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            const tooltip = document.createElement('div');
+            tooltip.style.cssText = `
+                position: absolute;
+                background: #333;
+                color: white;
+                padding: 5px 10px;
+                border-radius: 4px;
+                font-size: 12px;
+                z-index: 1000;
+                display: none;
+                pointer-events: none;
+            `;
+            document.body.appendChild(tooltip);
+            
+            document.querySelectorAll('.group-item').forEach(item => {
+                item.addEventListener('mouseenter', function(e) {
+                    const text = this.querySelector('span').textContent;
+                    tooltip.textContent = `Clic para mostrar/ocultar: ${text}`;
+                    tooltip.style.display = 'block';
+                    tooltip.style.left = e.pageX + 10 + 'px';
+                    tooltip.style.top = e.pageY - 30 + 'px';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    tooltip.style.display = 'none';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
